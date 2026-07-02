@@ -5,8 +5,8 @@ Status: required before `cdk bootstrap`
 This runbook verifies that the active AWS CLI credentials point to the intended
 dedicated owner/project account and region. It does not provision resources.
 
-Before running the command, complete or reference
-`docs/runbooks/aws-preflight-ratification-record.md`.
+Before running the command, create a local owner/operator approval note for the
+expected account id and region.
 
 ## What This Allows
 

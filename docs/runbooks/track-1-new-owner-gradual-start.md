@@ -93,8 +93,6 @@ Track 1 is successful when:
 ## Related Runbooks
 
 - `docs/runbooks/new-owner-provisioning-template.md`
-- `docs/runbooks/gate-sequence.md`
+- `docs/runbooks/aws-template-gate-sequence.md`
 - `docs/runbooks/synthetic-object-test.md`
-- `docs/runbooks/next-small-owner-data-slices.md`
 - `docs/runbooks/first-real-data-batch-review-checklist.md`
-- `docs/runbooks/core-export-bundle-and-rebuild.md`

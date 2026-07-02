@@ -4,8 +4,6 @@ Status: reusable template path available; deploy still requires owner/operator r
 
 This runbook explains how to create a new one-owner PIOS Core Managed AWS setup
 from the CDK template in this repository.
-It is one implementation path under the broader public productization target in
-`docs/runbooks/pios-2-public-productization-target.md`.
 
 The current implementation is a reusable technical template, not yet a polished
 self-service product. It deliberately keeps the gate sequence explicit.
@@ -90,7 +88,7 @@ Before deploying, follow:
 
 - `docs/runbooks/aws-account-preflight.md`
 - `docs/runbooks/aws-template-gate-sequence.md`
-- `docs/runbooks/empty-pilot-bootstrap-and-deploy.md`
+- `docs/runbooks/post-deploy-validation.md`
 
 Typical commands:
 

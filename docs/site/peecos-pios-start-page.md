@@ -62,15 +62,9 @@ VM-capable cloud provider.
 Start from:
 
 ```text
-docs/install/self-hosted-qemu-local-vm.md
-docs/install/self-hosted-cloud-provider-imports.md
-docs/install/provider-import-proof-template.md
-docs/install/provider-readiness-matrix.md
-docs/runbooks/google-cloud-import-proof-plan.md
-docs/runbooks/azure-import-proof-plan.md
-docs/runbooks/external-vm-provider-proof-plan.md
-docs/runbooks/local-machine-vm-setup-validation-plan.md
-docs/runbooks/self-hosted-golden-vm-image-plan.md
+https://github.com/peecos/pios-core-self-hosted/blob/main/docs/install/self-hosted-qemu-local-vm.md
+https://github.com/peecos/pios-core-self-hosted/blob/main/docs/install/self-hosted-cloud-provider-imports.md
+https://github.com/peecos/pios-core-self-hosted/blob/main/docs/install/provider-readiness-matrix.md
 ```
 
 Current status:
@@ -231,15 +225,9 @@ Current references:
 docs/install/owner-agent-handoff.md
 https://github.com/peecos/
 https://github.com/peecos/pios-core-self-hosted
-docs/runbooks/public-repository-and-release-layout.md
-docs/runbooks/pios-2-public-productization-target.md
-docs/decisions/production-release-key-custody.md
-docs/runbooks/production-release-key-setup-checklist.md
-docs/runbooks/production-release-signing-ceremony.md
-docs/install/release-verification.md
-docs/install/provider-readiness-matrix.md
-docs/runbooks/google-cloud-import-proof-plan.md
-docs/runbooks/azure-import-proof-plan.md
-docs/runbooks/external-vm-provider-proof-plan.md
-docs/runbooks/local-machine-vm-setup-validation-plan.md
+https://github.com/peecos/pios-core-self-hosted/blob/main/docs/decisions/production-release-key-custody.md
+https://github.com/peecos/pios-core-self-hosted/blob/main/docs/runbooks/production-release-key-setup-checklist.md
+https://github.com/peecos/pios-core-self-hosted/blob/main/docs/runbooks/production-release-signing-ceremony.md
+https://github.com/peecos/pios-core-self-hosted/blob/main/docs/install/release-verification.md
+https://github.com/peecos/pios-core-self-hosted/blob/main/docs/install/provider-readiness-matrix.md
 ```

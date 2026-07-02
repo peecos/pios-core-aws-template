@@ -78,9 +78,7 @@ For mature existing systems, Phase 0 may need to be run as a coordinated
 agentic review rather than as a manual checklist. The review should map assets,
 processes, agents, interfaces, source-of-truth boundaries, and governance rules
 in one complete pass before drafting the first functional-system transition
-batch. The Example runbook
-`docs/runbooks/example-ai-system-transition-agentic-review-runbook.md` is one
-worked example of this pattern.
+batch.
 
 For each area, record:
 
@@ -261,9 +259,6 @@ A first Track 2 functional-system transition batch is complete when:
 
 ## Related Runbooks
 
-- `docs/runbooks/migration-preconditions.md`
-- `docs/runbooks/gate-sequence.md`
-- `docs/runbooks/core-export-bundle-and-rebuild.md`
-- `docs/runbooks/example-ai-system-transition-agentic-review-runbook.md`
-- `docs/decisions/near-term-retrieval-projection-posture.md`
-- `docs/decisions/long-term-integrity-retention-posture.md`
+- `docs/runbooks/aws-template-gate-sequence.md`
+- `docs/runbooks/first-real-data-batch-review-checklist.md`
+- `docs/runbooks/new-owner-provisioning-template.md`
