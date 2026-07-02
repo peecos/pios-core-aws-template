@@ -1,0 +1,17 @@
+{
+  "app": ".venv/bin/python app.py",
+  "context": {
+    "pios_env": "pilot",
+    "owner_id": "owner_example",
+    "owner_slug": "example",
+    "bucket_suffix": "abc12345",
+    "stack_name": "PiosCorePilotExample",
+    "resource_name_prefix": "PiosCorePilotExample",
+    "hydration_proof_stack_name": "PiosCoreHydrationProofExample",
+    "retention_days": 90,
+    "aws_account_id": "123456789012",
+    "aws_region": "us-east-1",
+    "operator_admin_principal_arn": "arn:aws:iam::123456789012:user/example-operator",
+    "readonly_audit_principal_arn": "arn:aws:iam::123456789012:user/example-auditor"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "manifest_version": "provisioning_manifest_v1",
+  "core_instance": {
+    "env_name": "pilot",
+    "owner_id": "owner_jane_doe",
+    "owner_slug": "jane",
+    "bucket_suffix": "abc12345"
+  },
+  "aws_target": {
+    "account_id": "123456789012",
+    "region": "us-east-1",
+    "profile": "jane-core"
+  },
+  "template": {
+    "stack_name": "PiosCorePilotJane",
+    "resource_name_prefix": "PiosCorePilotJane",
+    "hydration_proof_stack_name": "PiosCoreHydrationProofJane"
+  },
+  "posture": {
+    "retention_days": 90,
+    "retention_write_buffer_days": 1,
+    "object_lock_mode": "GOVERNANCE",
+    "protected_prefixes": ["originals/", "events/"]
+  },
+  "human_principals": {
+    "operator_admin_principal_arn": "arn:aws:iam::123456789012:user/jane-operator",
+    "readonly_audit_principal_arn": "arn:aws:iam::123456789012:user/jane-auditor",
+    "allow_same_human_principals": false
+  },
+  "authorization": {
+    "preflight_authorized": false,
+    "bootstrap_authorized": false,
+    "deploy_authorized": false,
+    "hydrate_authorized": false,
+    "broad_migration_authorized": false
+  }
+}
