@@ -9,6 +9,18 @@ import aws_cdk as cdk
 
 
 @dataclass(frozen=True)
+class OwnerSurfaceConfig:
+    enabled: bool
+    domain_name: str | None
+    callback_domain_name: str | None
+    certificate_arn: str | None
+    cognito_domain_prefix: str | None
+    default_root_object: str
+    cache_ttl_seconds: int
+    initial_user_email: str | None
+
+
+@dataclass(frozen=True)
 class CoreStackConfig:
     env_name: str
     owner_id: str
@@ -23,6 +35,7 @@ class CoreStackConfig:
     aws_region: str | None
     hydration_proof_stack_name: str
     allow_same_human_principals: bool
+    owner_surface: OwnerSurfaceConfig
 
 
 def _context_value(app: cdk.App, cdk_context: dict[str, Any], key: str) -> Any:
@@ -144,6 +157,43 @@ def load_core_stack_config(app: cdk.App) -> CoreStackConfig:
             "allow_same_human_principals",
         )
     allow_same_human_principals = _bool_value(allow_same_human_principals_value)
+    owner_surface_enabled = _bool_value(
+        _nested(manifest, "owner_surface", "enabled")
+        or _context_value(app, cdk_context, "owner_surface_enabled")
+    )
+    owner_surface = OwnerSurfaceConfig(
+        enabled=owner_surface_enabled,
+        domain_name=(
+            _nested(manifest, "owner_surface", "domain_name")
+            or _context_value(app, cdk_context, "owner_surface_domain_name")
+        ),
+        callback_domain_name=(
+            _nested(manifest, "owner_surface", "callback_domain_name")
+            or _context_value(app, cdk_context, "owner_surface_callback_domain_name")
+        ),
+        certificate_arn=(
+            _nested(manifest, "owner_surface", "certificate_arn")
+            or _context_value(app, cdk_context, "owner_surface_certificate_arn")
+        ),
+        cognito_domain_prefix=(
+            _nested(manifest, "owner_surface", "cognito_domain_prefix")
+            or _context_value(app, cdk_context, "owner_surface_cognito_domain_prefix")
+        ),
+        default_root_object=str(
+            _nested(manifest, "owner_surface", "default_root_object")
+            or _context_value(app, cdk_context, "owner_surface_default_root_object")
+            or "dash/pages/aws-operational-core/index.html"
+        ),
+        cache_ttl_seconds=int(
+            _nested(manifest, "owner_surface", "cache_ttl_seconds")
+            or _context_value(app, cdk_context, "owner_surface_cache_ttl_seconds")
+            or 60
+        ),
+        initial_user_email=(
+            _nested(manifest, "owner_surface", "initial_user_email")
+            or _context_value(app, cdk_context, "owner_surface_initial_user_email")
+        ),
+    )
 
     return CoreStackConfig(
         env_name=str(env_name),
@@ -159,6 +209,7 @@ def load_core_stack_config(app: cdk.App) -> CoreStackConfig:
         aws_region=str(aws_region) if aws_region else None,
         hydration_proof_stack_name=str(hydration_proof_stack_name),
         allow_same_human_principals=allow_same_human_principals,
+        owner_surface=owner_surface,
     )
 
 

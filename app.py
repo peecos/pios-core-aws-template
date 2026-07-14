@@ -19,6 +19,7 @@ PiosCoreStack(
     readonly_audit_principal_arn=config.readonly_audit_principal_arn,
     resource_name_prefix=config.resource_name_prefix,
     allow_same_human_principals=config.allow_same_human_principals,
+    owner_surface_config=config.owner_surface,
 )
 
 app.synth()

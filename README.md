@@ -12,16 +12,3 @@ Start here:
 4. Stop at every owner approval gate.
 
 The website overview is at `https://www.peecos.org/pios/docs` and the owner-agent handoff page is at `https://www.peecos.org/pios/start`.
-
-## License and Attribution
-
-Code, infrastructure templates, schemas, scripts, and runbooks in this
-repository are licensed under the Apache License 2.0.
-
-Copyright (c) 2026 Valto Loikkanen / peecos.
-
-The broader PIOS 2.0 framework documentation is published separately under
-CC BY 4.0 in `https://github.com/peecos/pios`.
-
-The names `peecos`, `PIOS`, `PIOS Core`, `Cotton`, and associated logos or
-marks are not licensed under Apache-2.0. See `TRADEMARKS.md`.

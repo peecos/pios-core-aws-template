@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 
 from scripts.build_core_export_manifest import build_core_export_manifest
 from scripts.export_core_bundle import export_core_bundle, package_tar_zst, sha256_file
@@ -28,7 +29,9 @@ def test_export_core_bundle_copies_objects_and_validates(tmp_path, monkeypatch) 
     def fake_run_command(command):
         destination = Path(command[-1])
         if "events/event.json" in command:
-            destination.write_text('{"event_type":"work_completed"}')
+            destination.write_text(
+                '{"event_type":"work_completed","future_extension":{"field":"retained"}}'
+            )
             return {"VersionId": "version-1", "SSEKMSKeyId": "events-key"}
         destination.write_text("# Source\n")
         return {
@@ -56,6 +59,8 @@ def test_export_core_bundle_copies_objects_and_validates(tmp_path, monkeypatch) 
     restore = restore_bundle_to_directory(bundle_dir, tmp_path / "restore")
     assert restore["status"] == "passed"
     assert (tmp_path / "restore" / "events/event.json").exists()
+    restored_event = json.loads((tmp_path / "restore" / "events/event.json").read_text())
+    assert restored_event["future_extension"] == {"field": "retained"}
 
 
 def test_package_tar_zst_creates_archive(tmp_path) -> None:

@@ -65,6 +65,9 @@
         "type": "string"
       }
     },
+    "provenance": {
+      "type": "object"
+    },
     "error": {
       "type": "string"
     },
@@ -82,5 +85,5 @@
       }
     }
   },
-  "additionalProperties": false
+  "additionalProperties": true
 }

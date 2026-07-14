@@ -1,6 +1,6 @@
 # Cost Estimation Checklist
 
-Status: required before first deploy
+Status: required before deploy or before any new cost-bearing operational phase
 
 This checklist identifies the resources that should be cost-reviewed before
 deploy. Do not hard-code prices in this repo; AWS pricing changes and should be
@@ -25,6 +25,29 @@ Estimate monthly cost for:
 - IAM Access Analyzer;
 - CloudWatch Logs if enabled later;
 - Lambda/API Gateway if added later.
+
+## Operational Core Additions
+
+Before ratifying the AWS Operational Core path, estimate the added monthly cost
+for:
+
+- API Gateway requests for inbox and update routes;
+- Lambda invocations and duration for guarded writes;
+- History worker invocations and duration;
+- CloudWatch Logs for API and worker paths;
+- DynamoDB pointer/index reads, writes, and storage if the deferral is lifted;
+- S3 writes and reads for generated History/Dash/reading-list projections;
+- CloudFront requests, bandwidth, and invalidations for the private owner
+  surface;
+- Cognito user pool usage and MFA behavior if persistent owner login is used;
+- edge authorization invocations or functions if persistent owner login is
+  used;
+- CloudFront access-log storage in the audit boundary;
+- private-access mechanism costs, if any;
+- extra KMS requests caused by operational reads and writes.
+
+The operational estimate should state the expected daily intake/update volume,
+expected owner-surface read volume, log retention period, and cost ceiling.
 
 ## First Empty Pilot Assumptions
 
@@ -70,6 +93,9 @@ Create a Storage-wiki note with:
 
 ## Not A Migration Estimate
 
-This checklist covers empty-pilot infrastructure and synthetic tests only.
-Migration of local/iCloud/agent-machine data needs a separate estimate based on
-actual object counts, object sizes, processing volume, and retention settings.
+The empty-pilot portion of this checklist covers infrastructure and synthetic
+tests only. Migration of local/iCloud/agent-machine data needs a separate
+estimate based on actual object counts, object sizes, processing volume, and
+retention settings. Operational Core buildout also needs its own estimate based
+on route traffic, worker frequency, pointer/index volume, web-surface access,
+and log retention.

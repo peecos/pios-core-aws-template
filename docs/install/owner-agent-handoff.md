@@ -55,9 +55,14 @@ VM-capable provider.
 Start with:
 
 ```text
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/install/self-hosted-qemu-local-vm.md
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/install/self-hosted-cloud-provider-imports.md
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/install/provider-readiness-matrix.md
+docs/install/self-hosted-qemu-local-vm.md
+docs/install/self-hosted-cloud-provider-imports.md
+docs/install/provider-readiness-matrix.md
+docs/runbooks/google-cloud-import-proof-plan.md
+docs/runbooks/azure-import-proof-plan.md
+docs/runbooks/external-vm-provider-proof-plan.md
+docs/runbooks/local-machine-vm-setup-validation-plan.md
+docs/runbooks/self-hosted-golden-vm-image-plan.md
 ```
 
 The current QEMU package path is available as a signed public prerelease. It is
@@ -244,19 +249,19 @@ Remaining before supported production release:
 Release-key setup is governed by:
 
 ```text
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/decisions/production-release-key-custody.md
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/runbooks/production-release-key-setup-checklist.md
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/runbooks/production-release-signing-ceremony.md
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/install/release-verification.md
+docs/decisions/production-release-key-custody.md
+docs/runbooks/production-release-key-setup-checklist.md
+docs/runbooks/production-release-signing-ceremony.md
+docs/install/release-verification.md
 ```
 
 Provider import status is governed by:
 
 ```text
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/install/provider-readiness-matrix.md
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/install/provider-import-proof-template.md
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/runbooks/google-cloud-import-proof-plan.md
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/runbooks/azure-import-proof-plan.md
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/runbooks/external-vm-provider-proof-plan.md
-https://github.com/peecos/pios-core-self-hosted/blob/main/docs/runbooks/local-machine-vm-setup-validation-plan.md
+docs/install/provider-readiness-matrix.md
+docs/install/provider-import-proof-template.md
+docs/runbooks/google-cloud-import-proof-plan.md
+docs/runbooks/azure-import-proof-plan.md
+docs/runbooks/external-vm-provider-proof-plan.md
+docs/runbooks/local-machine-vm-setup-validation-plan.md
 ```

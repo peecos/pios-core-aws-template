@@ -2,14 +2,16 @@ import aws_cdk as cdk
 from aws_cdk.assertions import Match, Template
 import json
 
-from infra.pios_core_stack import PiosCoreStack
+from infra.pios_core_stack import OwnerSurfaceConfig, PiosCoreStack
 
 
 OPERATOR_PRINCIPAL_ARN = "arn:aws:iam::123456789012:user/pios-pilot-operator"
 AUDIT_PRINCIPAL_ARN = "arn:aws:iam::123456789012:user/pios-pilot-auditor"
 
 
-def synth_template() -> Template:
+def synth_template(
+    owner_surface_config: OwnerSurfaceConfig | None = None,
+) -> Template:
     app = cdk.App()
     stack = PiosCoreStack(
         app,
@@ -22,12 +24,24 @@ def synth_template() -> Template:
         operator_admin_principal_arn=OPERATOR_PRINCIPAL_ARN,
         readonly_audit_principal_arn=AUDIT_PRINCIPAL_ARN,
         resource_name_prefix="PiosCorePilotExample",
+        owner_surface_config=owner_surface_config,
     )
     return Template.from_stack(stack)
 
 
 def synth_template_json() -> dict:
     return synth_template().to_json()
+
+
+def synth_owner_surface_template() -> Template:
+    return synth_template(
+        OwnerSurfaceConfig(
+            enabled=True,
+            callback_domain_name="d111111abcdef8.cloudfront.net",
+            cognito_domain_prefix="pios-core-pilot-example-test1234-dash",
+            initial_user_email="owner@example.com",
+        )
+    )
 
 
 def role_ref_by_name(template_json: dict, role_name: str) -> str:
@@ -91,6 +105,142 @@ def test_audit_bucket_is_separate_from_owner_data_bucket() -> None:
             },
         },
     )
+
+
+def test_owner_surface_is_disabled_by_default() -> None:
+    template = synth_template()
+
+    template.resource_count_is("AWS::CloudFront::Distribution", 0)
+    template.resource_count_is("AWS::Cognito::UserPool", 0)
+    template.resource_count_is("AWS::Lambda::Function", 1)
+
+
+def test_owner_surface_creates_private_cloudfront_cognito_path() -> None:
+    template = synth_owner_surface_template()
+    rendered = json.dumps(template.to_json())
+
+    template.resource_count_is("AWS::Cognito::UserPool", 1)
+    template.has_resource_properties(
+        "AWS::Cognito::UserPool",
+        {
+            "UserPoolName": "pios-core-pilot-example-owner-surface",
+            "MfaConfiguration": "ON",
+            "AdminCreateUserConfig": {"AllowAdminCreateUserOnly": True},
+            "AccountRecoverySetting": {
+                "RecoveryMechanisms": Match.array_with(
+                    [
+                        Match.object_like(
+                            {
+                                "Name": "admin_only",
+                            }
+                        )
+                    ]
+                )
+            },
+        },
+    )
+    template.has_resource_properties(
+        "AWS::Cognito::UserPoolClient",
+        {
+            "AllowedOAuthFlows": ["code"],
+            "AllowedOAuthScopes": ["openid", "email", "profile"],
+            "CallbackURLs": ["https://d111111abcdef8.cloudfront.net/oauth2/callback"],
+            "GenerateSecret": False,
+            "SupportedIdentityProviders": ["COGNITO"],
+        },
+    )
+    template.has_resource_properties(
+        "AWS::Cognito::UserPoolUser",
+        {
+            "Username": "owner@example.com",
+            "DesiredDeliveryMediums": ["EMAIL"],
+        },
+    )
+    template.has_resource_properties(
+        "AWS::CloudFront::OriginAccessControl",
+        {
+            "OriginAccessControlConfig": {
+                "Name": "pios-core-pilot-example-owner-surface-oac",
+                "OriginAccessControlOriginType": "s3",
+                "SigningBehavior": "always",
+                "SigningProtocol": "sigv4",
+            }
+        },
+    )
+    template.has_resource_properties(
+        "AWS::CloudFront::Distribution",
+        {
+            "DistributionConfig": Match.object_like(
+                {
+                    "DefaultRootObject": "dash/pages/aws-operational-core/index.html",
+                    "Enabled": True,
+                    "Logging": Match.object_like(
+                        {
+                            "Prefix": "cloudfront/owner-surface/",
+                        }
+                    ),
+                }
+            )
+        },
+    )
+    template.has_resource_properties(
+        "AWS::S3::Bucket",
+        {
+            "BucketName": "pios-core-pilot-example-owner-surface-logs-test1234",
+            "LifecycleConfiguration": {
+                "Rules": [
+                    Match.object_like(
+                        {
+                            "ExpirationInDays": 90,
+                            "NoncurrentVersionExpiration": {
+                                "NoncurrentDays": 90,
+                            },
+                            "Status": "Enabled",
+                        }
+                    )
+                ]
+            },
+            "OwnershipControls": {
+                "Rules": [{"ObjectOwnership": "ObjectWriter"}]
+            },
+            "AccessControl": "LogDeliveryWrite",
+            "PublicAccessBlockConfiguration": {
+                "BlockPublicAcls": True,
+                "BlockPublicPolicy": True,
+                "IgnorePublicAcls": True,
+                "RestrictPublicBuckets": True,
+            },
+        },
+    )
+    assert "viewer-request" in rendered
+    assert "pios_owner_surface_id" in rendered
+    assert ".auth." in rendered
+    assert ".amazoncognito.com" in rendered
+    assert "AllowCloudFrontOwnerSurfaceDerivedDecrypt" in rendered
+    assert "DenyCloudFrontOwnerSurfaceReadOutsideDerived" in rendered
+
+
+def test_owner_surface_requires_callback_domain() -> None:
+    app = cdk.App()
+
+    try:
+        PiosCoreStack(
+            app,
+            "InvalidOwnerSurfaceStack",
+            env_name="pilot",
+            owner_id="owner_example",
+            owner_slug="example",
+            bucket_suffix="test1234",
+            retention_days=90,
+            operator_admin_principal_arn=OPERATOR_PRINCIPAL_ARN,
+            readonly_audit_principal_arn=AUDIT_PRINCIPAL_ARN,
+            resource_name_prefix="PiosCorePilotExample",
+            owner_surface_config=OwnerSurfaceConfig(enabled=True),
+        )
+    except ValueError as exc:
+        assert "owner_surface" in str(exc)
+    else:
+        raise AssertionError("owner surface should require a callback domain")
 
 
 def test_cloudtrail_and_access_analyzer_are_enabled() -> None:
@@ -757,6 +907,71 @@ def test_readonly_audit_role_has_no_write_or_originals_access() -> None:
     assert "OriginalsKey" not in rendered
     assert "KnowledgeKey" not in rendered
     assert "DerivedKey" not in rendered
+
+
+def test_operational_api_route_is_iam_authorized() -> None:
+    template = synth_template()
+    template_json = template.to_json()
+
+    template.has_resource_properties(
+        "AWS::ApiGateway::RestApi",
+        {
+            "Name": "pios-core-pilot-example-operational-api",
+            "EndpointConfiguration": {"Types": ["REGIONAL"]},
+        },
+    )
+    template.has_resource_properties(
+        "AWS::ApiGateway::Method",
+        {
+            "HttpMethod": "POST",
+            "AuthorizationType": "AWS_IAM",
+            "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+            },
+        },
+    )
+    iam_post_methods = [
+        resource
+        for resource in template_json["Resources"].values()
+        if resource["Type"] == "AWS::ApiGateway::Method"
+        and resource["Properties"].get("HttpMethod") == "POST"
+        and resource["Properties"].get("AuthorizationType") == "AWS_IAM"
+    ]
+    iam_get_methods = [
+        resource
+        for resource in template_json["Resources"].values()
+        if resource["Type"] == "AWS::ApiGateway::Method"
+        and resource["Properties"].get("HttpMethod") == "GET"
+        and resource["Properties"].get("AuthorizationType") == "AWS_IAM"
+    ]
+    assert len(iam_post_methods) == 2
+    assert len(iam_get_methods) == 1
+    template.has_output("OperationalApiUrl", {})
+
+
+def test_operational_api_lambda_uses_api_role_and_core_environment() -> None:
+    template = synth_template()
+
+    template.has_resource_properties(
+        "AWS::Lambda::Function",
+        {
+            "FunctionName": "pios-core-pilot-example-operational-api",
+            "Handler": "lambda_handler.handler",
+            "Runtime": "python3.12",
+            "Role": {"Fn::GetAtt": [Match.string_like_regexp("ApiRole"), "Arn"]},
+            "Environment": {
+                "Variables": Match.object_like(
+                    {
+                        "OWNER_BUCKET_NAME": {"Ref": "OwnerBucketCA74EB07"},
+                        "INDEX_TABLE_NAME": {"Ref": "PointerIndexTable833856B5"},
+                        "OWNER_ID": "owner_example",
+                        "RETENTION_DAYS": "90",
+                    }
+                )
+            },
+        },
+    )
 
 
 def test_export_role_reads_all_zones_but_writes_only_system() -> None:

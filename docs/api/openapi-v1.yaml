@@ -1,0 +1,148 @@
+openapi: 3.1.0
+info:
+  title: PIOS Core API
+  version: 0.1.0
+  description: |
+    Minimal proof profile for the PIOS Core v1 API. It documents capability
+    discovery and two IAM-authorized normal-sensitivity proof routes. This is
+    not yet a claim of Compatibility Level 2 or production write-through.
+servers:
+  - url: https://{host}/proof
+    variables:
+      host:
+        default: example.execute-api.us-east-1.amazonaws.com
+paths:
+  /.well-known/core:
+    get:
+      summary: Discover supported Core capabilities
+      operationId: getCoreCapabilities
+      security:
+        - awsSigV4: []
+      responses:
+        '200':
+          description: Capability document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CapabilityDocument'
+  /v1/inbox/drop:
+    post:
+      summary: Submit a normal-sensitivity inbox proof item
+      operationId: submitInboxDrop
+      security:
+        - awsSigV4: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperationalProofRequest'
+      responses:
+        '202':
+          description: Accepted proof item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalProofResponse'
+        '400':
+          $ref: '#/components/responses/Rejected'
+        '409':
+          $ref: '#/components/responses/ReplayRejected'
+  /v1/updates/work-completed:
+    post:
+      summary: Submit a normal-sensitivity work_completed proof item
+      operationId: submitWorkCompleted
+      security:
+        - awsSigV4: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperationalProofRequest'
+      responses:
+        '202':
+          description: Accepted proof item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalProofResponse'
+        '400':
+          $ref: '#/components/responses/Rejected'
+        '409':
+          $ref: '#/components/responses/ReplayRejected'
+components:
+  securitySchemes:
+    awsSigV4:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: AWS Signature Version 4 IAM authorization for the proof profile.
+  responses:
+    Rejected:
+      description: Request rejected by the proof gate
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ReplayRejected:
+      description: Replay or duplicate rejected without rewriting canonical records
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    CapabilityDocument:
+      type: object
+      required: [core_version, api_versions, export_format_version, owner_id, capabilities, endpoints, status]
+      properties:
+        core_version: {type: string}
+        api_versions: {type: array, items: {type: string}}
+        export_format_version: {type: string}
+        owner_id: {type: string}
+        capabilities: {type: object, additionalProperties: {type: boolean}}
+        endpoints: {type: object, additionalProperties: {type: string}}
+        authorization: {type: object}
+        status: {const: proof_only}
+    OperationalProofRequest:
+      type: object
+      required: [title, body, sensitivity, confirm_standing_rule_scope]
+      properties:
+        client_event_id: {type: string}
+        event_id: {type: string, pattern: '^[0-9A-Z]{26}$'}
+        idempotency_key:
+          type: string
+          minLength: 1
+          description: |
+            Opaque portable retry key. Use source-native:<source>:<source_record_id>
+            when possible; otherwise use the documented source-record or
+            content-hash form with a core:// logical reference. Do not include
+            provider resource identifiers.
+        title: {type: string, minLength: 1}
+        summary: {type: string}
+        body: {type: string, minLength: 1}
+        sensitivity: {const: normal}
+        occurred_time: {type: string, format: date-time}
+        source: {type: string}
+        actor: {type: string}
+        confirm_standing_rule_scope: {const: true}
+    OperationalProofResponse:
+      type: object
+      required: [status, proof_scope, event_id, authorization]
+      properties:
+        status: {const: accepted}
+        proof_scope: {const: minimal_operational_core_phase1}
+        event_id: {type: string}
+        event_key: {type: string}
+        original_key: {type: string}
+        detail_key: {type: string}
+        dash_card_key: {type: string}
+        manifest_key: {type: string}
+        pointer_rows: {type: integer}
+        authorization: {type: object}
+    ErrorResponse:
+      type: object
+      required: [status, reason]
+      properties:
+        status: {type: string}
+        reason: {type: string}
