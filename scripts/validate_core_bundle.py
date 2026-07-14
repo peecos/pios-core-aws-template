@@ -12,14 +12,26 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.export_core_bundle import object_output_path, sha256_file
+from services.core_bundle_contract import (
+    build_import_report,
+    validate_current_export_manifest,
+)
 
 
 def load_bundle_manifest(bundle_dir: Path) -> dict[str, Any]:
     return json.loads((bundle_dir / "manifest.json").read_text())
 
 
-def validate_core_bundle(bundle_dir: Path) -> dict[str, Any]:
+def validate_core_bundle(
+    bundle_dir: Path, *, require_current_contract: bool = False
+) -> dict[str, Any]:
     manifest = load_bundle_manifest(bundle_dir)
+    current_contract = all(
+        key in manifest
+        for key in ("core_version", "api_versions", "export_format_version", "provenance")
+    )
+    if require_current_contract or current_contract:
+        validate_current_export_manifest(manifest)
     failures: list[str] = []
     for item in manifest["objects"]:
         path = object_output_path(bundle_dir, item["key"])
@@ -39,11 +51,20 @@ def validate_core_bundle(bundle_dir: Path) -> dict[str, Any]:
         "object_count": len(manifest["objects"]),
         "derived_rebuild_required": manifest.get("derived_rebuild_required", True),
         "authorization": manifest["authorization"],
+        "current_contract": current_contract,
     }
 
 
-def restore_bundle_to_directory(bundle_dir: Path, restore_dir: Path) -> dict[str, Any]:
-    result = validate_core_bundle(bundle_dir)
+def restore_bundle_to_directory(
+    bundle_dir: Path,
+    restore_dir: Path,
+    *,
+    destination_profile: str = "local_directory",
+    require_current_contract: bool = False,
+) -> dict[str, Any]:
+    result = validate_core_bundle(
+        bundle_dir, require_current_contract=require_current_contract
+    )
     manifest = load_bundle_manifest(bundle_dir)
     restore_dir.mkdir(parents=True, exist_ok=False)
     for item in manifest["objects"]:
@@ -53,6 +74,16 @@ def restore_bundle_to_directory(bundle_dir: Path, restore_dir: Path) -> dict[str
         shutil.copy2(source, destination)
     result["restore_dir"] = str(restore_dir)
     result["restore_mode"] = "local_directory_copy"
+    if result["current_contract"]:
+        result["import_report"] = build_import_report(
+            manifest=manifest,
+            destination_profile=destination_profile,
+            destination_id=str(restore_dir),
+            imported_object_count=len(manifest["objects"]),
+            checksums_verified=True,
+            canonical_references_verified=False,
+            unknown_extension_fields_preserved=True,
+        )
     return result
 
 
@@ -62,15 +93,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--bundle-dir", required=True, type=Path)
     parser.add_argument("--restore-dir", type=Path)
+    parser.add_argument("--require-current-contract", action="store_true")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.restore_dir:
-        result = restore_bundle_to_directory(args.bundle_dir, args.restore_dir)
+        result = restore_bundle_to_directory(
+            args.bundle_dir,
+            args.restore_dir,
+            require_current_contract=args.require_current_contract,
+        )
     else:
-        result = validate_core_bundle(args.bundle_dir)
+        result = validate_core_bundle(
+            args.bundle_dir, require_current_contract=args.require_current_contract
+        )
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0
 

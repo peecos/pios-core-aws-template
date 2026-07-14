@@ -15,6 +15,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from services.core_bundle_contract import source_bucket_from_manifest
+
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -123,7 +125,7 @@ def export_core_bundle(
     (bundle_dir / "objects").mkdir()
     (bundle_dir / "provenance").mkdir()
 
-    source_bucket = manifest["source"]["bucket"]
+    source_bucket = source_bucket_from_manifest(manifest)
     exported_objects: list[dict[str, Any]] = []
     for item in manifest["objects"]:
         destination = object_output_path(bundle_dir, item["key"])
@@ -144,16 +146,18 @@ def export_core_bundle(
             raise ValueError(
                 f"sha256 mismatch for {item['key']}: expected {expected_sha}, got {actual_sha}"
             )
+        provenance = {**item.get("provenance", {})}
+        provenance["aws_get_object"] = {
+            "version_id": metadata.get("VersionId"),
+            "ssekms_key_id_present": bool(metadata.get("SSEKMSKeyId")),
+            "object_lock_mode": metadata.get("ObjectLockMode"),
+        }
         exported_objects.append(
             {
                 **item,
                 "sha256": actual_sha,
                 "content_length": destination.stat().st_size,
-                "aws_get_object": {
-                    "version_id": metadata.get("VersionId"),
-                    "ssekms_key_id_present": bool(metadata.get("SSEKMSKeyId")),
-                    "object_lock_mode": metadata.get("ObjectLockMode"),
-                },
+                "provenance": provenance,
             }
         )
 

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://peecos.org/schemas/manifests/core_import_report.schema.json",
+  "title": "PIOS Core Import Report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "bundle_id",
+    "source_contract",
+    "destination",
+    "object_counts",
+    "integrity",
+    "compatibility"
+  ],
+  "properties": {
+    "schema_version": {"const": "core_import_report_v1"},
+    "status": {"enum": ["passed", "failed"]},
+    "bundle_id": {"type": "string", "minLength": 1},
+    "source_contract": {
+      "type": "object",
+      "required": ["core_version", "api_versions", "export_format_version"]
+    },
+    "destination": {
+      "type": "object",
+      "required": ["profile", "destination_id"]
+    },
+    "object_counts": {
+      "type": "object",
+      "required": ["manifest", "imported"]
+    },
+    "integrity": {
+      "type": "object",
+      "required": ["checksums_verified"]
+    },
+    "compatibility": {
+      "type": "object",
+      "required": [
+        "stable_logical_ids_preserved",
+        "canonical_references_verified",
+        "unknown_extension_fields_preserved"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

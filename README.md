@@ -2,7 +2,7 @@
 
 This repository contains the public template path for creating a one-owner PIOS Core in the owner's own AWS environment.
 
-It is a template/self-setup path, not a hosted peecos account service. A fully hosted account-and-use product is outside this open framework release and may be offered separately by a service provider.
+It is a template/self-setup path, not a hosted peecos account service. A fully hosted account-and-use product is outside this open framework release and is planned to be offered separately by Prifina.
 
 Start here:
 

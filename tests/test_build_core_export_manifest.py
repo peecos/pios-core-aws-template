@@ -44,6 +44,9 @@ def test_build_core_export_manifest_is_key_agnostic() -> None:
 
     assert manifest["schema_version"] == "core_export_manifest_v1"
     assert manifest["bundle_type"] == "core_export_bundle"
+    assert manifest["core_version"] == "0.1.0"
+    assert manifest["api_versions"] == ["v1"]
+    assert manifest["export_format_version"] == "1.0"
     assert manifest["created_at"] == "2026-06-21T00:30:00Z"
     assert manifest["key_posture"] == {
         "bundle_is_key_agnostic": True,
@@ -53,4 +56,9 @@ def test_build_core_export_manifest_is_key_agnostic() -> None:
     assert manifest["authorization"] == {
         "hydrate_destination": False,
         "decommission_source": False,
+    }
+    assert manifest["objects"][0]["ref"] == "core://events/event.json"
+    assert manifest["objects"][0]["provenance"] == {
+        "storage_ref": "s3://pios-core-pilot-example-abc12345/events/event.json",
+        "source_version_id": "version-1",
     }

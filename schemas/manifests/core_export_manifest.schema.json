@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://peecos.org/schemas/manifests/core_export_manifest.schema.json",
+  "title": "PIOS Core Export Manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "bundle_id",
+    "bundle_type",
+    "core_version",
+    "api_versions",
+    "export_format_version",
+    "owner_id",
+    "created_at",
+    "objects",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {"const": "core_export_manifest_v1"},
+    "bundle_type": {"const": "core_export_bundle"},
+    "core_version": {"type": "string", "minLength": 1},
+    "api_versions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "export_format_version": {"type": "string", "minLength": 1},
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["zone", "key", "ref", "provenance"],
+        "properties": {
+          "zone": {"type": "string"},
+          "key": {"type": "string"},
+          "ref": {"type": "string", "pattern": "^core://"},
+          "provenance": {
+            "type": "object",
+            "required": ["storage_ref"],
+            "properties": {"storage_ref": {"type": "string", "pattern": "^s3://"}}
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "provenance": {"type": "object"}
+  },
+  "additionalProperties": true
+}
