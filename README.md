@@ -4,6 +4,16 @@ This repository contains the public template path for creating a one-owner PIOS 
 
 It is a template/self-setup path, not a hosted peecos account service. A fully hosted account-and-use product is outside this open framework release and is planned to be offered separately by Prifina.
 
+## Open by Design
+
+Use this template, study it, adapt it, operate it independently, or fork it.
+The code and technical materials use Apache-2.0. Independent implementations
+and compatible services are welcome. Names and official endorsement claims are
+handled separately only to prevent confusion.
+
+See [OPENNESS.md](OPENNESS.md) for the plain-language guide and
+[LICENSE](LICENSE) for the formal terms.
+
 Start here:
 
 1. Read `docs/runbooks/new-owner-provisioning-template.md`.
