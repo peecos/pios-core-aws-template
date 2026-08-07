@@ -2,11 +2,12 @@ PIOS Core Managed AWS Template
 Copyright (c) 2026 Valto Loikkanen / peecos.
 
 This repository contains the public template path for creating a one-owner
-PIOS Core in the owner's own AWS environment.
+PIOS Core in the owner's own AWS environment — open for anyone to use and
+adapt.
 
 Software license: Apache License 2.0, unless a file states otherwise.
 
-Recommended attribution:
+If you build on it, a simple credit is appreciated:
 
   PIOS Core Managed AWS Template by Valto Loikkanen / peecos
 

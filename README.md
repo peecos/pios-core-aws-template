@@ -14,6 +14,9 @@ handled separately only to prevent confusion.
 See [OPENNESS.md](OPENNESS.md) for the plain-language guide and
 [LICENSE](LICENSE) for the formal terms.
 
+Want to help? See [peecos.org/get-involved](https://www.peecos.org/get-involved)
+and [CONTRIBUTING.md](https://github.com/peecos/.github/blob/main/CONTRIBUTING.md).
+
 Start here:
 
 1. Read `docs/runbooks/new-owner-provisioning-template.md`.
