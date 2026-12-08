@@ -1,5 +1,7 @@
 # PIOS Core Managed AWS Template
 
+[Dedicated product website](https://peecos.github.io/pios-core-aws-template/) · [peecos umbrella](https://www.peecos.org/)
+
 This repository contains the public template path for creating a one-owner PIOS Core in the owner's own AWS environment.
 
 It is a template/self-setup path, not a hosted peecos account service. A fully hosted account-and-use product is outside this open framework release and is planned to be offered separately by Prifina.
