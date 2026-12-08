@@ -22,3 +22,6 @@ provisioning-manifest.*.local.yaml
 .DS_Store
 bundles/
 restore-proofs/
+
+# Generated product-site artifact
+/_site/

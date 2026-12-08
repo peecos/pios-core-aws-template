@@ -1,0 +1,103 @@
+{
+  "repo": "pios-core-aws-template",
+  "name": "PIOS Core on AWS",
+  "technical_name": "PIOS Core Managed AWS Template",
+  "kind": "One-owner infrastructure in your AWS environment",
+  "headline": "Your Core.\nYour AWS environment.",
+  "lead": "A documented self-setup path for Core infrastructure.",
+  "description": "Use public templates, manifests and gated runbooks to plan and create a one-owner PIOS Core in your own AWS environment.",
+  "status": "Public template and runbooks",
+  "status_detail": "A self-setup path. This repository does not supply hosted accounts or a one-click managed-service signup.",
+  "primary_label": "Read the provisioning guide",
+  "primary_url": "https://github.com/peecos/pios-core-aws-template/blob/main/docs/runbooks/new-owner-provisioning-template.md",
+  "secondary_label": "View source",
+  "secondary_url": "https://github.com/peecos/pios-core-aws-template",
+  "purpose": "Make the deployment choices explicit.",
+  "purpose_body": "Keep account selection, infrastructure configuration and owner authority visible from the start. The template organizes the work into documented stages rather than hiding those decisions behind an account signup.",
+  "diagram_title": "From plan to an owner-bound Core.",
+  "diagram": [
+    [
+      "01",
+      "Choose the environment",
+      "Verify the AWS account and operating context."
+    ],
+    [
+      "02",
+      "Prepare a private manifest",
+      "Select the owner-specific configuration."
+    ],
+    [
+      "03",
+      "Follow the gates",
+      "Provision and verify through the documented runbooks."
+    ]
+  ],
+  "diagram_note": "AWS use and costs belong to the selected account. Reading or copying a template does not deploy it.",
+  "features": [
+    [
+      "An owner-controlled environment",
+      "The deployment target is the owner’s selected AWS account and infrastructure."
+    ],
+    [
+      "Public reusable templates",
+      "Use the open source as a starting point for a deliberately configured deployment."
+    ],
+    [
+      "Private instance configuration",
+      "Keep the owner-specific manifest and credentials outside public source."
+    ],
+    [
+      "A staged operating path",
+      "Follow the provisioning and gate-sequence runbooks with the applicable approvals."
+    ],
+    [
+      "Account checks first",
+      "Verify the account and intended operating context before provider actions."
+    ],
+    [
+      "Independent operation",
+      "Apache-licensed technical materials support independent implementations and services."
+    ]
+  ],
+  "steps": [
+    [
+      "Read the owner provisioning path",
+      "Understand the deployment scope, account checks and required decisions."
+    ],
+    [
+      "Prepare the private configuration",
+      "Adapt the example manifest without publishing instance information."
+    ],
+    [
+      "Follow the gate sequence",
+      "Execute and verify only the selected, authorized deployment stages."
+    ]
+  ],
+  "resources": [
+    [
+      "Gate sequence",
+      "docs/runbooks/aws-template-gate-sequence.md"
+    ],
+    [
+      "Account preflight",
+      "docs/runbooks/aws-account-preflight.md"
+    ],
+    [
+      "Owner-agent handoff",
+      "docs/install/owner-agent-handoff.md"
+    ]
+  ],
+  "faqs": [
+    [
+      "Is this a hosted peecos account?",
+      "It is a self-setup template for infrastructure in your AWS environment. A hosted account service is a separate product operated by its provider."
+    ],
+    [
+      "Should I use the local VM image for AWS?",
+      "The project directs AWS owners toward this AWS-native template. The local QEMU Starter has a separate release and provider-readiness boundary."
+    ]
+  ],
+  "site_url": "https://peecos.github.io/pios-core-aws-template/",
+  "source_url": "https://github.com/peecos/pios-core-aws-template",
+  "master": null
+}
